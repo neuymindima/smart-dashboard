@@ -1,0 +1,43 @@
+name: Test
+
+on:
+  push:
+    branches-ignore:
+      - main      
+  pull_request:
+    branches:
+      - main          
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Check required files exist
+        run: |
+          files=(
+            "public/index.html"
+            "public/manifest.json"
+            "public/offline.html"
+            "src/main.js"
+            "src/serviceWorker.js"
+            "src/core/router.js"
+            "src/core/uiContainer.js"
+            "src/modules/tasks/tasks.js"
+            "src/modules/tasks/tasksUI.js"
+            "src/modules/notes/notes.js"
+            "src/modules/notes/notesUI.js"
+            "src/modules/tracker/tracker.js"
+            "src/modules/tracker/trackerUI.js"
+          )
+          for file in "${files[@]}"; do
+            if [ ! -f "$file" ]; then
+              echo "❌ Missing $file"
+              exit 1
+            else
+              echo "✅ Found $file"
+            fi
+          done
+          echo "🎉 All required files present."
