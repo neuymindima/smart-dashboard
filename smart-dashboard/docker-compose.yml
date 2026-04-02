@@ -1,0 +1,40 @@
+version: "3.8"
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: smart-dashboard-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+  backend:
+    image: node:20
+    container_name: smart-dashboard-backend
+    working_dir: /app
+    volumes:
+      - ./:/app
+    command: sh -c "npm install && node server/server.js"
+    ports:
+      - "4000:4000"
+    env_file:
+      - .env
+
+  # MS SQL Server (опционально — если нет локального MSSQL)
+  # mssql:
+  #   image: mcr.microsoft.com/mssql/server:2022-latest
+  #   container_name: smart-dashboard-mssql
+  #   environment:
+  #     SA_PASSWORD: "YourStrong@Passw0rd"
+  #     ACCEPT_EULA: "Y"
+  #     MSSQL_PID: "Developer"
+  #   ports:
+  #     - "1433:1433"
+  #   volumes:
+  #     - mssql_data:/var/opt/mssql
+
+# volumes:
+#   mssql_data:
